@@ -2,7 +2,7 @@
 // @name         TBW Assistant
 // @author       Tom Harris
 // @namespace    https://github.com/Tom-TL/credit_cube_scripts
-// @version      1.5
+// @version      1.6
 // @description  Show TBW denial reason, auto-deny some reasons, quick Review to CRP and quick Deny popup, with Copy reason button and auto-denied notice.
 // @match        http*://*/plm.net/*
 // @updateURL    https://raw.githubusercontent.com/Tom-TL/credit_cube_scripts/main/TBW_Assistant.user.js
@@ -17,7 +17,7 @@
   const href = window.location.href.toLowerCase();
 
   // Версия скрипта для попапа обновления
-  const SCRIPT_VERSION = '1.5';
+  const SCRIPT_VERSION = '1.6';
   const VERSION_KEY = 'tbwAssistant_version_seen';
 
   if (href.includes('customerdetails.aspx')) {
@@ -1345,7 +1345,13 @@ function getCustomerIdFromPage() {
     if (/unacc\w*\s+state/i.test(lower)) {
       return 'UNACCEPTABLE_STATE';
     }
-    if (lower.includes('not interested') || lower.includes('not interest')) {
+    if (
+      lower.includes('not interested') ||
+      lower.includes('not interest') ||
+      // "asked do not contact him", "cust asked don't contact her", "asked not to contact"
+      /do\s*n(o|')?t\s+contact/i.test(lower) ||
+      /not\s+to\s+contact/i.test(lower)
+    ) {
       return 'NOT_INTERESTED';
     }
     return null;
